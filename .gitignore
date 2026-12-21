@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Environments & secrets
+.env
+.env.local
+*.pem
+
+# Data & artifacts (all reproducible; gold sets are published separately via HF)
+data/
+!data/.gitkeep
+metrics/
+outputs/
+checkpoints/
+wandb/
+notebooks/.ipynb_checkpoints/
+
+# HF / torch
+*.bin
+*.safetensors
+*.ckpt
+hf_cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

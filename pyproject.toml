@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "indic-mt"
+version = "0.1.0"
+description = "Low-resource Indic machine translation with learned quality estimation and a publish gate"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+  "fastapi>=0.111",
+  "uvicorn[standard]>=0.30",
+  "pydantic>=2.7",
+  "numpy>=1.26",
+  "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+train = [
+  "torch>=2.3,<2.5",
+  "transformers>=4.44,<4.46",
+  "datasets>=2.20",
+  "peft>=0.12",
+  "accelerate>=0.33",
+  "sentencepiece>=0.2",
+  "protobuf>=4.25",
+  "unbabel-comet>=2.2",
+  "sacrebleu>=2.4",
+]
+dev = [
+  "pytest>=8.0",
+  "httpx>=0.27",
+  "ruff>=0.6",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "--strict-markers -ra"

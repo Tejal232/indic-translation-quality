@@ -1,0 +1,22 @@
+# Full environment (train extra is what Kaggle images approximate).
+# Local/CI CPU installs are fine: pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+fastapi>=0.111
+uvicorn[standard]>=0.30
+pydantic>=2.7
+python-dotenv>=1.0
+numpy>=1.26
+pandas>=2.2
+httpx>=0.27
+redis>=5.0
+torch>=2.3,<2.5
+transformers>=4.44,<4.46
+datasets>=2.20
+peft>=0.12
+accelerate>=0.33
+sentencepiece>=0.2
+protobuf>=4.25
+unbabel-comet>=2.2
+sacrebleu>=2.4
+scikit-learn>=1.4
+pytest>=8.0
+ruff>=0.6
