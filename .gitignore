@@ -20,7 +20,7 @@ htmlcov/
 *.pem
 
 # Data & artifacts (all reproducible; gold sets are published separately via HF)
-data/
+/data/
 !data/.gitkeep
 metrics/
 outputs/
