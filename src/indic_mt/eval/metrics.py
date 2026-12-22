@@ -14,6 +14,7 @@ from __future__ import annotations
 import math
 from collections import Counter
 from collections.abc import Iterable, Sequence
+from itertools import zip_longest
 
 
 def _char_ngrams(word: str, max_n: int) -> Counter[str]:
@@ -31,13 +32,23 @@ def chrf(
     max_n: int = 6,
     beta: float = 2.0,
 ) -> float:
-    """Corpus chrF (recall-weighted char n-gram F), 1:1 sentence pairs."""
+    """Corpus chrF (recall-weighted char n-gram F), 1:1 sentence pairs.
+
+    Every word counts on its own side, so truncation and hallucination are
+    charged: with beta=2 a dropped reference word costs more than an extra one.
+    """
     if len(hypotheses) != len(references) or not hypotheses:
         raise ValueError("chrf needs equal-length non-empty hyp/ref lists")
     total_matches = total_h = total_r = 0
     for hyp, ref in zip(hypotheses, references, strict=True):
-        for h_word, r_word in zip(hyp.split(), ref.split(), strict=False):
-            hg, rg = _char_ngrams(h_word, max_n), _char_ngrams(r_word, max_n)
+        # zip_longest, not zip: a word the hypothesis dropped still has reference
+        # n-grams to charge recall against, and an invented word still charges
+        # precision. Pairing only the overlapping prefix made both free.
+        for h_word, r_word in zip_longest(hyp.split(), ref.split(), fillvalue=""):
+            if not h_word and not r_word:
+                continue
+            hg = _char_ngrams(h_word, max_n) if h_word else Counter()
+            rg = _char_ngrams(r_word, max_n) if r_word else Counter()
             total_matches += sum(min(c, rg[g]) for g, c in hg.items())
             total_h += sum(hg.values())
             total_r += sum(rg.values())
