@@ -9,7 +9,8 @@ chrF/BLEU/QE metrics are pure Python and run anywhere.
 
 Span prediction comes from the `qe` predictor passed to `evaluate_rows`; a row's own
 ``pred_spans`` overrides it. With neither, ``error_span`` is left out of the report
-instead of being printed as 0.0.
+instead of being printed as 0.0. Rows are matched span-to-span *within* their own row and
+only the counts are pooled, because ``[s, e]`` indexes tokens inside one sentence.
 """
 
 from __future__ import annotations
@@ -26,7 +27,7 @@ from indic_mt.eval.metrics import (
     auroc,
     chrf,
     corpus_bleu,
-    error_span_f1,
+    error_span_f1_per_sentence,
     expected_calibration_error,
 )
 from indic_mt.models.quality import HeuristicQEPredictor
@@ -75,9 +76,9 @@ def evaluate_rows(rows: list[dict], translate=None, qe=None) -> dict:
             spans = [(_row_pred_spans(r, qe), [tuple(s) for s in r["gold_spans"]])
                      for r in gilded]
             if all(p is not None for p, _ in spans):
-                pred = [s for p, _ in spans for s in p]
-                gold = [g for _, gs in spans for g in gs]
-                entry["error_span"] = {k: round(v, 4) for k, v in error_span_f1(pred, gold).items()}
+                entry["error_span"] = {
+                    k: round(v, 4) for k, v in error_span_f1_per_sentence(spans).items()
+                }
         out["pairs"][pair] = entry
 
     macro = [m for m in ("chrf", "bleu", "qe_auroc") if all(m in e for e in out["pairs"].values())]

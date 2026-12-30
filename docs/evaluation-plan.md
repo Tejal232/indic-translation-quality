@@ -23,7 +23,7 @@ Splits are frozen in week 2 (no FLORES sentences in training; dedup via LaBSE ne
 ## 3. QE metrics
 
 - **AUROC** on post-editing-needed (gold: human MQM ≥ minor severity; pseudo: COMET bands). Target ≥ 0.85. Report AUROC separately on native-script and Hinglish slices.
-- **Error-span F1** — span counted as hit at token-Jaccard ≥ 0.5. Target ≥ 0.45. Also report *span recall at 80% precision* (operators care: highlighted spans must be trustworthy).
+- **Error-span F1** — span counted as hit at token-Jaccard ≥ 0.5, matched only within the sentence it was predicted for (coordinates are per-sentence token positions). Target ≥ 0.45. Also report *span recall at 80% precision* (operators care: highlighted spans must be trustworthy).
 - **Calibration** — ECE ≤ 0.08 after temperature scaling; reliability diagram in `notebooks/`.
 - **Gate utility** — simulated editor-hours: with threshold set for ≤ 2% corrected-after-publish rate, report % traffic auto-published (target ≥ 80%) and review-queue precision.
 

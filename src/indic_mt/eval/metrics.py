@@ -102,10 +102,12 @@ def error_span_f1(
     gold: Iterable[tuple[int, int]],
     jaccard_threshold: float = 0.5,
 ) -> dict[str, float]:
-    """Span-level F1; a prediction matches a gold span at token-set Jaccard >= threshold.
+    """Span-level F1 for ONE sentence; a prediction matches gold at token-set Jaccard >= threshold.
 
     Spans are (start, end) token-index pairs, end exclusive. Greedy 1-1 matching,
-    best-Jaccard pairs first.
+    best-Jaccard pairs first. Both lists must belong to the same sentence: the indices
+    are positional, so a span from one sentence can sit on top of a span from another.
+    Use error_span_f1_per_sentence to score a whole test set.
     """
     preds, golds = list(predicted), list(gold)
 
@@ -130,6 +132,30 @@ def error_span_f1(
         tp += 1
     precision = tp / len(preds) if preds else 0.0
     recall = tp / len(golds) if golds else 0.0
+    f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+    return {"precision": precision, "recall": recall, "f1": f1, "tp": float(tp)}
+
+
+def error_span_f1_per_sentence(
+    groups: Iterable[tuple[Iterable[tuple[int, int]], Iterable[tuple[int, int]]]],
+    jaccard_threshold: float = 0.5,
+) -> dict[str, float]:
+    """Micro-averaged span F1 over (predicted, gold) span lists, one per sentence.
+
+    Matching stays inside a sentence because span coordinates are token *positions
+    within that sentence*: pooled across sentences, a false alarm on a row annotated as
+    clean lands on the coordinates of a gold span missed on a different row and scores
+    as a hit, so one FN plus one FP - a predictor wrong on both rows - reads as perfect.
+    Counts, not ratios, are what average across rows.
+    """
+    tp = n_pred = n_gold = 0
+    for preds, golds in groups:
+        preds, golds = list(preds), list(golds)
+        n_pred += len(preds)
+        n_gold += len(golds)
+        tp += int(error_span_f1(preds, golds, jaccard_threshold)["tp"])
+    precision = tp / n_pred if n_pred else 0.0
+    recall = tp / n_gold if n_gold else 0.0
     f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
     return {"precision": precision, "recall": recall, "f1": f1, "tp": float(tp)}
 
